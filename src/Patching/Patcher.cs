@@ -107,9 +107,10 @@ namespace Oxide.Patcher.Patching
                 return patchedAssemblies;
             }
 
+            PatcherAssemblyResolver resolver = new PatcherAssemblyResolver(PatchProject.TargetDirectory);
             ReaderParameters readerParams = new ReaderParameters
             {
-                AssemblyResolver = new PatcherAssemblyResolver(PatchProject.TargetDirectory)
+                AssemblyResolver = resolver
             };
 
             DateTime now = DateTime.Now;
@@ -146,6 +147,7 @@ namespace Oxide.Patcher.Patching
                 // Load it
                 Log("Loading assembly {0}", manifest.AssemblyName);
                 AssemblyDefinition assembly = AssemblyDefinition.ReadAssembly(new MemoryStream(File.ReadAllBytes(filename)), readerParams);
+                resolver.Register(assembly);
 
                 InjectCustomFields(manifest.Fields, assembly);
 
@@ -184,6 +186,11 @@ namespace Oxide.Patcher.Patching
             }
 
             ProtectedReturns.LeaveInsteadOfReturn(patchedAssemblies.Values, message => Log(message));
+
+            if (applyModifiers)
+            {
+                OverrideAccess.MatchPublicBaseMethods(patchedAssemblies.Values, message => Log(message));
+            }
 
             if (save)
             {

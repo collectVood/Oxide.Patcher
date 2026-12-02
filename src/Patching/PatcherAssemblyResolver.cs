@@ -24,6 +24,11 @@ namespace Oxide.Patcher.Patching
             AddSearchDirectory(path);
         }
 
+        public void Register(AssemblyDefinition assembly)
+        {
+            _memoryCache[assembly.Name.FullName] = assembly;
+        }
+
         public override AssemblyDefinition Resolve(AssemblyNameReference name)
         {
             if (_memoryCache.TryGetValue(name.FullName, out AssemblyDefinition cached))
