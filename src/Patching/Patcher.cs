@@ -181,11 +181,16 @@ namespace Oxide.Patcher.Patching
                         ApplyModifier(modifier, assembly);
                     }
                 }
+            }
 
-                if (save)
+            ProtectedReturns.LeaveInsteadOfReturn(patchedAssemblies.Values, message => Log(message));
+
+            if (save)
+            {
+                foreach (KeyValuePair<string, AssemblyDefinition> patched in patchedAssemblies)
                 {
-                    Log("Saving assembly {0}", manifest.AssemblyName);
-                    assembly.Write(GetAssemblyFilename(manifest.AssemblyName, false));
+                    Log("Saving assembly {0}", patched.Key);
+                    patched.Value.Write(GetAssemblyFilename(patched.Key, false));
                 }
             }
 

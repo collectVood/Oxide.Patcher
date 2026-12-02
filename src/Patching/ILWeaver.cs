@@ -307,7 +307,7 @@ namespace Oxide.Patcher.Patching
             }
         }
 
-        private static OpCode LongSubstituteOf(OpCode opCode)
+        internal static OpCode LongSubstituteOf(OpCode opCode)
             => !BranchSubstitutionTable.TryGetValue(opCode, out var newOpCode) ? opCode : newOpCode;
 
         private void AdjustBranches()
