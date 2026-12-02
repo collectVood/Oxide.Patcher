@@ -577,13 +577,18 @@ namespace Oxide.Patcher.Hooks
                 ShowMessage($"The Assembly '{assemblyName}' for '{Name}' could not be found!", "Missing Assembly", patcher);
                 return null;
             }
-            TypeDefinition type = assem.MainModule.GetType(typeName);
+            TypeDefinition type = assem.MainModule.GetType(typeName) ?? ResolveForwardedType(assem.MainModule, typeName);
             if (type == null)
             {
                 ShowMessage($"The Type '{typeName}' for '{Name}' could not be found!", "Missing Type", patcher);
                 return null;
             }
             return type;
+        }
+
+        private static TypeDefinition ResolveForwardedType(ModuleDefinition module, string typeName)
+        {
+            return module.ExportedTypes.FirstOrDefault(exported => exported.FullName == typeName)?.Resolve();
         }
 
         private TypeReference GetTypeDefinition(AssemblyDefinition assembly, string typeString, Patching.Patcher patcher)
