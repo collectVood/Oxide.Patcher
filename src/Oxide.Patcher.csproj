@@ -18,8 +18,10 @@
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
     <UseWindowsForms>true</UseWindowsForms>
+    <GenerateResourceUsePreserializedResources>true</GenerateResourceUsePreserializedResources>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="System.Resources.Extensions" Version="9.0.0" />
     <Reference Include="ICSharpCode.Decompiler">
       <HintPath>Dependencies\ICSharpCode.Decompiler.dll</HintPath>
     </Reference>
