@@ -225,6 +225,10 @@ namespace Oxide.Patcher.Patching
 
                 // Get the assembly filename
                 string filename = GetAssemblyFilename(manifest.AssemblyName, true);
+                if (!File.Exists(filename))
+                {
+                    filename = GetAssemblyFilename(manifest.AssemblyName, false);
+                }
 
                 // Load it
                 Log("Loading assembly {0}", manifest.AssemblyName);

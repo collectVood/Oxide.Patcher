@@ -10,6 +10,7 @@ using System.Windows.Forms;
 using Mono.Cecil;
 using Oxide.Patcher.Common;
 using Oxide.Patcher.Docs;
+using Oxide.Patcher.Retargeting;
 using System.Collections.Generic;
 
 namespace Oxide.Patcher
@@ -95,6 +96,8 @@ namespace Oxide.Patcher
             bool verify = false;
             string targetOverride = string.Empty;
             string docsOutputFile = string.Empty;
+            string retargetSource = string.Empty;
+            string retargetOutput = string.Empty;
 
             switch (Environment.OSVersion.Platform)
             {
@@ -138,6 +141,18 @@ namespace Oxide.Patcher
                 if (!arg.StartsWith("-") && arg.EndsWith(".opj"))
                 {
                     fileName = arg;
+                    continue;
+                }
+
+                if (arg == "-retarget" && i + 1 < args.Length)
+                {
+                    retargetSource = args[++i];
+                    continue;
+                }
+
+                if (arg == "-out" && i + 1 < args.Length)
+                {
+                    retargetOutput = args[++i];
                     continue;
                 }
 
@@ -209,6 +224,12 @@ namespace Oxide.Patcher
 
             PatchProject = Project.Load(fileName, targetOverride);
 
+            if (!string.IsNullOrEmpty(retargetSource))
+            {
+                Retarget(fileName, retargetSource, string.IsNullOrEmpty(retargetOutput) ? fileName : retargetOutput);
+                return;
+            }
+
             if (unflagAll)
             {
                 UnflagAll(PatchProject, fileName);
@@ -253,6 +274,22 @@ namespace Oxide.Patcher
             }
 
             Console.WriteLine("Press Enter to continue...");
+        }
+
+        private static void Retarget(string fileName, string sourceDirectory, string outputFile)
+        {
+            Project target = PatchProject;
+            ProjectRetargeter retargeter = new ProjectRetargeter(Project.Load(fileName, sourceDirectory), target);
+            retargeter.Retarget();
+            foreach (string line in retargeter.Report)
+            {
+                Console.WriteLine(line);
+            }
+
+            target.Save(outputFile);
+            int flaggedHooks = target.Manifests.SelectMany(manifest => manifest.Hooks).Count(hook => hook.Flagged);
+            int flaggedModifiers = target.Manifests.SelectMany(manifest => manifest.Modifiers).Count(modifier => modifier.Flagged);
+            Console.WriteLine($"Retargeted to {target.TargetDirectory}: {flaggedHooks} hooks and {flaggedModifiers} modifiers flagged, saved {outputFile}");
         }
 
         private static void UnflagAll(Project project, string filename)
