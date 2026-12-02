@@ -301,15 +301,14 @@ namespace Oxide.Patcher.Hooks
                         return null;
                     }
 
-                    //Handle generic types for code view
                     GenericInstanceType genericFieldType = null;
-                    if (patcher == null && TypeName == fieldName && fieldType.HasGenericParameters)
+                    if (TypeName == fieldName && fieldType.HasGenericParameters)
                     {
                         genericFieldType = new GenericInstanceType(fieldType);
 
                         foreach (GenericParameter genericArgument in method.DeclaringType.GenericParameters)
                         {
-                            genericFieldType.GenericArguments.Add(genericArgument.Constraints[0]);
+                            genericFieldType.GenericArguments.Add(patcher == null ? genericArgument.Constraints[0] : genericArgument);
                         }
                     }
 
@@ -325,7 +324,7 @@ namespace Oxide.Patcher.Hooks
 
                     FieldReference fieldReference = new FieldReference(fieldData[2], fieldDefinition.FieldType, genericFieldType ?? (TypeReference)fieldType);
 
-                    Instruction = Instruction.Create(opcode, method.Module.Import(fieldReference));
+                    Instruction = Instruction.Create(opcode, method.Module.Import(fieldReference, method));
 
                     break;
                 }
