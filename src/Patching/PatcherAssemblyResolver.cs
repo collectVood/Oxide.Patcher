@@ -19,6 +19,8 @@ namespace Oxide.Patcher.Patching
         {
             if (path == null) throw new ArgumentNullException("path");
             if (!Directory.Exists(path)) throw new DirectoryNotFoundException("Directory not found: " + path);
+            RemoveSearchDirectory(".");
+            RemoveSearchDirectory("bin");
             AddSearchDirectory(path);
         }
 
